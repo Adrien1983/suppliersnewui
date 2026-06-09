@@ -1,0 +1,60 @@
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.flex {
+    display: flex;
+    align-items: center;
+}
+
+.p-column-title {
+    font-weight: bold;
+    margin-right: 0.25rem; /* Reduce spacing between the header text and the calendar icon */
+}
+
+.ml-1 {
+    margin-left: 0.25rem; /* Reduce spacing between the calendar icon and the header text */
+}
+
+.p-button-text {
+    padding: 0;
+    margin: 0;
+}
+
+.input-fixed-width {
+    width: 10rem; /* Set a fixed width */
+    max-width: 100%; /* Ensure responsiveness */
+}
+
+.calendar-filter-active {
+    color: red; /* Change the icon color to red */
+}
+
+.filter-active {
+    border: 2px solid #007ad9; /* Highlight border */
+    background-color: #e6f7ff; /* Light blue background */
+    color: #007ad9; /* Text color */
+}
+
+.filter-active-global {
+    border: 2px solid #ff4d4d; /* Red border */
+    background-color: #ffe6e6; /* Light orange/red background */
+    color: #b30000; /* Dark red text */
+}
+
+//.reset-filters-button {
+    //padding: 1rem; /* Increase padding for larger size */
+    //font-size: 1.2rem; /* Increase font size */
+    //border-radius: 1.5rem; /* Adjust border radius for rounded appearance */
+    //width: 3.5rem; /* Set a larger width */
+    //height: 3.5rem; /* Set a larger height */
+//}

@@ -1,0 +1,61 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card px-6 py-6">
+        <p-toast key="purchaseorderdetails-owner"></p-toast>
+
+        <div class="mb-4">
+            <a [routerLink]="['/owner/purchaseorder']" class="p-button p-component p-button-text">
+                <span class="p-button-icon pi pi-arrow-left"></span>
+                <span class="p-button-label">Back to Purchase Orders</span>
+            </a>
+        </div>
+        
+        <div *ngIf="loading" class="loading-overlay">
+            <p-progressSpinner></p-progressSpinner>
+        </div>
+        
+        <p-table #dt [value]="purchaseorderdetails" [columns]="cols" responsiveLayout="scroll" [rows]="10" 
+        [globalFilterFields]="['inventoryId','lineDescription', 'uom', 'orderedQty', 'qtyOnReceipts', 'unitCost', 'amount', 'promised']"
+        [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} purchase order details" [rowHover]="true" scrollable="true" scrollHeight="400px">
+
+            <ng-template pTemplate="caption">
+                <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
+                    <h5 class="m-0">Purchase Order Details [Purchase Order: {{ orderNbr }}]</h5>
+                    <span class="block mt-2 md:mt-0 p-input-icon-left">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." class="w-full sm:w-auto"/>
+                    </span>
+                </div>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+                <tr>
+                    <th></th>
+                    <th *ngFor="let col of cols" [pSortableColumn]="col.field" [style.width.%]="15" style="white-space: nowrap;">
+                        {{ col.header }}
+                        <p-sortIcon [field]="col.field"></p-sortIcon>
+                    </th>
+                    <!--<th></th>-->
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-purchaseorderdetail>
+                <tr>
+                    <td></td>
+                    <td *ngFor="let col of cols" [style.width.%]="15" style="min-width: 10rem; white-space: nowrap;">
+                        <span class="p-column-title">{{ col.header }}</span>
+                        <ng-container *ngIf="col.field === 'promised'; else defaultField">
+                            {{ formatDate(purchaseorderdetail[col.field]) }}
+                        </ng-container>
+                        <ng-template #defaultField>
+                            {{ purchaseorderdetail[col.field] }}
+                        </ng-template>
+                    </td>                  
+                    <!--<td></td>-->
+                </tr>
+            </ng-template>
+        </p-table>
+
+    </div>
+</div>
+

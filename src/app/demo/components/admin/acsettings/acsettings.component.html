@@ -1,0 +1,293 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card px-6 py-6">
+            <p-toast key="acsettings"></p-toast>
+            <p-toolbar styleClass="mb-4">
+                <ng-template pTemplate="left">
+                    <div class="my-2" *ngIf="!isFiltered">
+                        <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
+                    </div>
+                </ng-template>
+
+                <ng-template pTemplate="right">
+                    <button pButton pRipple label="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedAcsettings()" [disabled]="!selectedAcsettings || !selectedAcsettings.length"></button>
+                </ng-template>
+            </p-toolbar>
+
+            <div *ngIf="isFiltered">
+                <div class="mb-4">
+                    <a [routerLink]="['/admin/owner']" class="p-button p-component p-button-text">
+                        <span class="p-button-icon pi pi-arrow-left"></span>
+                        <span class="p-button-label">Back to Owners</span>
+                    </a>
+                </div>
+            </div>
+
+            <p-table #dt [value]="filteredAcsettings" [columns]="cols" responsiveLayout="scroll" [rows]="10" 
+            [globalFilterFields]="['ownerUserName','acumaticaBaseUrl', 'acumaticaLoginName', 'acumaticaLoginPassword', 'acumaticaLoginEndpoint', 'acumaticaVendorEndpoint', 'acumaticaPurchaseOrderEndpoint', 'acumaticaBillEndpoint', 'acumaticaCheckEndpoint', 'syncFrequencyMinutes', 'lastSyncDate', 'lastSyncSuccessful', 'exceuteSync', 'isSyncing', 'syncCount', 'syncResult']"
+            [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} settings" [(selection)]="selectedAcsettings" selectionMode="multiple" [rowHover]="true" dataKey="acumaticaSettingId" scrollable="true" scrollHeight="400px">
+
+                <ng-template pTemplate="caption">
+                    <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
+                       <!--<h5 class="m-0">Manage Acumatica Settings</h5>-->
+
+                        <div *ngIf="isFiltered">
+                            <h5 class="m-0">Acumatica Setting [Owner: {{ getOwner() }}]</h5>
+                          </div>
+                        <div *ngIf="!isFiltered">
+                            <h5 class="m-0">Acumatica Settings</h5>
+                        </div>
+
+                        <span class="block mt-2 md:mt-0 p-input-icon-left">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." class="w-full sm:w-auto"/>
+                        </span>
+                    </div>
+                </ng-template>
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 3rem; white-space: nowrap;">
+                            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                        </th>
+
+                        <th pSortableColumn="ownerUserName" style="width: 15%; white-space: nowrap;">Owner <p-sortIcon field="ownerUserName"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaBaseUrl" style="width: 15%; white-space: nowrap;">Base Url <p-sortIcon field="acumaticaBaseUrl"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaLoginName" style="width: 15%; white-space: nowrap;">Login Name <p-sortIcon field="acumaticaLoginName"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaLoginPassword" style="width: 15%; white-space: nowrap;">Login Password <p-sortIcon field="acumaticaLoginPassword"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaLoginEndpoint" style="width: 15%; white-space: nowrap;">Login Endpoint <p-sortIcon field="acumaticaLoginEndpoint"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaVendorEndpoint" style="width: 15%; white-space: nowrap;">Vendor Endpoint <p-sortIcon field="acumaticaVendorEndpoint"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaPurchaseOrderEndpoint" style="width: 15%; white-space: nowrap;">Purchase Order Endpoint <p-sortIcon field="acumaticaPurchaseOrderEndpoint"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaBillEndpoint" style="width: 15%; white-space: nowrap;">Bill Endpoint <p-sortIcon field="acumaticaBillEndpoint"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaCheckEndpoint" style="width: 15%; white-space: nowrap;">Check Endpoint <p-sortIcon field="acumaticaCheckEndpoint"></p-sortIcon></th>
+                        <th pSortableColumn="acumaticaReceptionEndpoint" style="width: 15%; white-space: nowrap;">Reception Endpoint <p-sortIcon field="acumaticaReceptionEndpoint"></p-sortIcon></th>
+                        
+                        <th pSortableColumn="syncFrequencyMinutes" style="width: 15%; white-space: nowrap;">Sync Frequency(min) <p-sortIcon field="syncFrequencyMinutes"></p-sortIcon></th>
+                        <th pSortableColumn="lastSyncDate" style="width: 15%; white-space: nowrap;">Last Sync Date <p-sortIcon field="lastSyncDate"></p-sortIcon></th>
+                        <th pSortableColumn="lastSyncSuccessful" style="width: 15%; white-space: nowrap;">Last Sync Result <p-sortIcon field="lastSyncSuccessful"></p-sortIcon></th>
+                        <th pSortableColumn="executeSync" style="width: 15%; white-space: nowrap;">Execute Sync <p-sortIcon field="executeSync"></p-sortIcon></th>
+                        <th pSortableColumn="isSyncing" style="width: 15%; white-space: nowrap;">Is Syncing <p-sortIcon field="isSyncing"></p-sortIcon></th>
+                        <th pSortableColumn="syncCount" style="width: 15%; white-space: nowrap;">Sync Count <p-sortIcon field="isSyncing"></p-sortIcon></th>
+                        <th pSortableColumn="syncResult" style="width: 15%; white-space: nowrap;">Sync Message <p-sortIcon field="syncResult"></p-sortIcon></th>
+                        <th></th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-acsetting>
+                    <tr>
+                        <td>
+                            <p-tableCheckbox [value]="acsetting"></p-tableCheckbox>
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Owner</span>
+                            {{acsetting.ownerUserName}}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Base Url</span>
+                            {{ acsetting.acumaticaBaseUrl }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Login Name</span>
+                            {{ acsetting.acumaticaLoginName }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Login Password</span>
+                            {{ acsetting.acumaticaLoginPassword | maskPassword}}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Login Endpoint</span>
+                            {{ acsetting.acumaticaLoginEndpoint }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Vendor Endpoint</span>
+                            {{ acsetting.acumaticaVendorEndpoint }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Purchase Order Endpoint</span>
+                            {{ acsetting.acumaticaPurchaseOrderEndpoint }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Bill Endpoint</span>
+                            {{ acsetting.acumaticaBillEndpoint }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Check Endpoint</span>
+                            {{ acsetting.acumaticaCheckEndpoint }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Reception Endpoint</span>
+                            {{ acsetting.acumaticaReceptionEndpoint }}
+                        </td>
+
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Sync Frequency(min)</span>
+                            {{ acsetting.syncFrequencyMinutes }}
+                        </td>
+
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Last Sync Date</span>
+                            {{ formatDate(acsetting.lastSyncDate) }}
+                        </td>
+
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Last Sync Result</span>
+                            <i *ngIf="acsetting.lastSyncSuccessful; else notLastSyncSuccessful" class="pi pi-check" style="color: green;"></i>
+                            <ng-template #notLastSyncSuccessful>
+                                <i class="pi pi-times" style="color: red;"></i>
+                            </ng-template>
+                        </td>
+
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Execute Sync</span>
+                            <i *ngIf="acsetting.executeSync; else notSynced" class="pi pi-check" style="color: green;"></i>
+                            <ng-template #notSynced>
+                                <i class="pi pi-times" style="color: red;"></i>
+                            </ng-template>
+                        </td>
+
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Is Syncing</span>
+                            <i *ngIf="acsetting.isSyncing; else notIsSynced" class="pi pi-check" style="color: green;"></i>
+                            <ng-template #notIsSynced>
+                                <i class="pi pi-times" style="color: red;"></i>
+                            </ng-template>
+                        </td>
+
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Sync Count</span>
+                            {{ acsetting.syncCount }}
+                        </td>
+
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Sync Message</span>
+                            {{ acsetting.syncResult }}
+                        </td>
+
+                        <td>
+                            <div class="flex">
+                                <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" (click)="editAcsetting(acsetting)"></button>
+                                <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-warning" (click)="deleteAcsetting(acsetting)"></button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+
+        <p-dialog [(visible)]="acsettingDialog" [style]="{width: '550px'}" header="Acumatica Setting Details" [modal]="true" class="p-fluid">
+            <ng-template pTemplate="content">
+                <div class="dialog-content">
+                    <div class="field">
+                        <label for="owner">Owner *</label>
+                        <ng-container *ngIf="isNewSetting; else existingOwner">
+                            <p-dropdown inputId="owner" [(ngModel)]="acsetting.ownerUserId" 
+                                        [options]="owners" 
+                                        placeholder="Select an Owner"></p-dropdown>
+                        </ng-container>
+                        <ng-template #existingOwner>
+                            <input type="text" pInputText id="owner" [(ngModel)]="acsetting.ownerUserName" readonly />
+                        </ng-template>
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaBaseUrl">Base Url *</label>
+                        <input type="text" pInputText id="acumaticaBaseUrl" [(ngModel)]="acsetting.acumaticaBaseUrl" />
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaLoginName">Login Name *</label>
+                        <input type="text" pInputText id="acumaticaLoginName" [(ngModel)]="acsetting.acumaticaLoginName" />
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaLoginPassword">Login Password *</label>                        
+                        <!--<input type="password" pInputText id="acumaticaLoginPassword" [(ngModel)]="acsetting.acumaticaLoginPassword" />-->
+                        <p-password id="password" [(ngModel)]="acsetting.acumaticaLoginPassword" placeholder="Password" [toggleMask]="true"></p-password>
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaLoginEndpoint">Login Endpoint *</label>
+                        <input type="text" pInputText id="acumaticaLoginEndpoint" [(ngModel)]="acsetting.acumaticaLoginEndpoint" />
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaVendorEndpoint">Vendor Endpoint *</label>
+                        <input type="text" pInputText id="acumaticaVendorEndpoint" [(ngModel)]="acsetting.acumaticaVendorEndpoint" />
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaPurchaseOrderEndpoint">Purchase Order Endpoint *</label>
+                        <input type="text" pInputText id="acumaticaPurchaseOrderEndpoint" [(ngModel)]="acsetting.acumaticaPurchaseOrderEndpoint" />
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaBillEndpoint">Bill Endpoint *</label>
+                        <input type="text" pInputText id="acumaticaBillEndpoint" [(ngModel)]="acsetting.acumaticaBillEndpoint" />
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaCheckEndpoint">Check Endpoint *</label>
+                        <input type="text" pInputText id="acumaticaCheckEndpoint" [(ngModel)]="acsetting.acumaticaCheckEndpoint" />
+                    </div>
+                    <div class="field">
+                        <label for="acumaticaReceptionEndpoint">Reception Endpoint *</label>
+                        <input type="text" pInputText id="acumaticaReceptionEndpoint" [(ngModel)]="acsetting.acumaticaReceptionEndpoint" />
+                    </div>
+
+                    <div class="field">
+                        <label for="syncFrequencyMinutes">Sync Frequency(min) *</label>
+                        <p-inputNumber [(ngModel)]="acsetting.syncFrequencyMinutes" mode="decimal" [showButtons]="true" [min]="0" [max]="1440"></p-inputNumber>
+                    </div>
+
+                    <!--<div class="field">
+                        <label for="lastSyncDate">Last Sync Date *</label>
+                        <input type="text" pInputText id="lastSyncDate" [(ngModel)]="acsetting.lastSyncDate" />
+                    </div>-->
+
+                    <!--<div class="field">
+                        <label for="lastSyncSuccessful">Last Sync Successful *</label>
+                        <input type="text" pInputText id="lastSyncSuccessful" [(ngModel)]="acsetting.lastSyncSuccessful" />
+                    </div>-->
+
+                    <div class="field" style="display: flex; align-items: flex-end;">
+                        <label for="executeSync" style="margin-right: 10px; margin-bottom: 5px;">Execute Sync *</label>
+                        <p-inputSwitch [(ngModel)]="acsetting.executeSync"></p-inputSwitch>
+                    </div>
+                         
+                    <div *ngIf="!isNewSetting" class="field">
+                        <label for="syncCount" style="color: red;">Sync Count</label>
+                        <p-inputNumber [(ngModel)]="acsetting.syncCount" mode="decimal" [showButtons]="true" [min]="0" [max]="1440"></p-inputNumber>
+                    </div>
+
+                    <div *ngIf="!isNewSetting" class="field" style="display: flex; align-items: flex-end;">
+                        <label for="isSyncing" style="color: red; margin-right: 10px; margin-bottom: 5px;">Is Syncing</label>
+                        <p-inputSwitch [(ngModel)]="acsetting.isSyncing"></p-inputSwitch>
+                    </div>
+
+                    <!--<div class="field">
+                        <label for="syncResult">Sync Result *</label>
+                        <input type="text" pInputText id="syncResult" [(ngModel)]="acsetting.syncResult" />
+                    </div>-->
+                </div>
+            </ng-template>
+        
+            <ng-template pTemplate="footer">
+                <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
+                <button pButton pRipple label="Save" icon="pi pi-check" class="p-button-text" (click)="saveAcsetting()"></button>
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog [(visible)]="deleteAcsettingDialog" header="Confirm" [modal]="true" [style]="{width:'450px'}">
+            <div class="flex align-items-center justify-content-center">
+                <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+                <span *ngIf="acsetting">Are you sure you want to delete the Acumatica setting corresponding to Owner <b>{{acsetting.ownerUserName}}</b>?</span>
+            </div>
+            <ng-template pTemplate="footer">
+                <button pButton pRipple icon="pi pi-times" class="p-button-text" label="No" (click)="deleteAcsettingDialog = false"></button>
+                <button pButton pRipple icon="pi pi-check" class="p-button-text" label="Yes" (click)="confirmDelete()"></button>
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog [(visible)]="deleteAcsettingsDialog" header="Confirm" [modal]="true" [style]="{width:'450px'}">
+            <div class="flex align-items-center justify-content-center">
+                <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+                <span>Are you sure you want to delete selected acumatica settings?</span>
+            </div>
+            <ng-template pTemplate="footer">   
+                <button pButton pRipple icon="pi pi-times" class="p-button-text" label="No" (click)="deleteAcsettingsDialog = false"></button>
+                <button pButton pRipple icon="pi pi-check" class="p-button-text" label="Yes" (click)="confirmDeleteSelected()"></button>
+            </ng-template>
+        </p-dialog>
+    </div>
+</div>
+

@@ -1,0 +1,101 @@
+<!--
+<p-toast key="detail"></p-toast>
+<div class="surface-ground flex align-items-center justify-content-center min-h-screen overflow-hidden">
+    <div class="flex flex-column align-items-center justify-content-center w-full lg:w-8">
+        <div class="card w-full">
+            <h5>Details</h5>
+            <div class="p-fluid p-formgrid grid">
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="vendorID">VendorID</label>
+                    <input pInputText id="vendorID" type="text" [(ngModel)]="detail.vendorID" readonly/>
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="vendorName">Vendor Name</label>
+                    <input pInputText id="vendorName" type="text" [(ngModel)]="detail.vendorName" readonly/>
+                </div>
+                <div class="field col-12">
+                    <label htmlFor="email">Email</label>
+                    <input pInputText id="email" type="text" [(ngModel)]="detail.email" readonly/>
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="phone1">Phone 1</label>
+                    <input pInputText id="phone1" type="text" [(ngModel)]="detail.phone1" readonly/>
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="phone1Type">Phone1 Type</label>
+                    <input pInputText id="phone1Type" type="text" [(ngModel)]="detail.phone1Type" readonly/>
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="phone2">Phone 2</label>
+                    <input pInputText id="phone2" type="text" [(ngModel)]="detail.phone2" readonly/>
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="phone2Type">Phone2 Type</label>
+                    <input pInputText id="phone2Type" type="text" [(ngModel)]="detail.phone2Type" readonly/>
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="currencyID">Currency</label>
+                    <input pInputText id="currencyID" type="text" [(ngModel)]="detail.currencyID" readonly/>
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label htmlFor="taxRegistrationID">Tax Registration</label>
+                    <input pInputText id="taxRegistrationID" type="text" [(ngModel)]="detail.taxRegistrationID" readonly/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> -->
+
+<p-toast key="detail"></p-toast>
+<div class="surface-ground flex align-items-center justify-content-center min-h-screen overflow-hidden">
+    <div class="flex flex-column align-items-center justify-content-center">
+        <!--<img src="assets/demo/images/access/logo-orange.svg" alt="Portal logo" class="mb-5 w-6rem flex-shrink-0">-->
+        <div style="border-radius:56px; padding:0.3rem; background: linear-gradient(180deg, rgba(33, 150, 243, 0.4) 10%, rgba(33, 150, 243, 0) 30%);">
+            <div class="w-full surface-card py-8 px-5 sm:px-8 flex flex-column align-items-center" style="border-radius:53px">
+                <!--<h5>Details</h5>-->
+                <div class="text-900 text-4xl font-bold mb-3" 
+                        style="color: var(--primary-color); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);">
+                        Details
+                </div>
+                <div class="p-fluid p-formgrid grid">
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="vendorID" class="block text-900 text-xl font-medium mb-2">VendorID</label>
+                        <input pInputText id="vendorID" type="text" [(ngModel)]="detail.vendorID" readonly/>
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="vendorName" class="block text-900 text-xl font-medium mb-2">Vendor Name</label>
+                        <input pInputText id="vendorName" type="text" [(ngModel)]="detail.vendorName" readonly/>
+                    </div>
+                    <div class="field col-12">
+                        <label htmlFor="email" class="block text-900 text-xl font-medium mb-2">Email</label>
+                        <input pInputText id="email" type="text" [(ngModel)]="detail.email" readonly/>
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="phone1" class="block text-900 text-xl font-medium mb-2">Phone 1</label>
+                        <input pInputText id="phone1" type="text" [(ngModel)]="detail.phone1" readonly/>
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="phone1Type" class="block text-900 text-xl font-medium mb-2">Phone1 Type</label>
+                        <input pInputText id="phone1Type" type="text" [(ngModel)]="detail.phone1Type" readonly/>
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="phone2" class="block text-900 text-xl font-medium mb-2">Phone 2</label>
+                        <input pInputText id="phone2" type="text" [(ngModel)]="detail.phone2" readonly/>
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="phone2Type" class="block text-900 text-xl font-medium mb-2">Phone2 Type</label>
+                        <input pInputText id="phone2Type" type="text" [(ngModel)]="detail.phone2Type" readonly/>
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="currencyID" class="block text-900 text-xl font-medium mb-2">Currency</label>
+                        <input pInputText id="currencyID" type="text" [(ngModel)]="detail.currencyID" readonly/>
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label htmlFor="taxRegistrationID" class="block text-900 text-xl font-medium mb-2">Tax Registration</label>
+                        <input pInputText id="taxRegistrationID" type="text" [(ngModel)]="detail.taxRegistrationID" readonly/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

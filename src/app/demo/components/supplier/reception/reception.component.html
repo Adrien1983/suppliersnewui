@@ -1,0 +1,530 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card px-6 py-6">
+            <p-toast key="reception"></p-toast>
+
+            <div *ngIf="isFilteredByPO">
+                <div class="mb-4">
+                    <a [routerLink]="['/supplier/purchaseorder']" class="p-button p-component p-button-text">
+                        <span class="p-button-icon pi pi-arrow-left"></span>
+                        <span class="p-button-label">Back Purchase Orders</span>
+                    </a>
+                </div>
+            </div>
+
+            <div *ngIf="loading" class="loading-overlay">
+                <p-progressSpinner></p-progressSpinner>
+            </div>
+
+            <p-toolbar styleClass="mb-4">
+                <ng-template pTemplate="left">
+                    <!--<div class="my-2">
+                        <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
+                        <button pButton pRipple label="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button>
+                    </div>-->
+                </ng-template>
+    
+                <ng-template pTemplate="right">
+                    <button pButton pRipple label="Csv" icon="pi pi-file-excel" class="p-button-success mr-2" (click)="exportAsCSV()" pTooltip="Export as Csv" tooltipPosition="top" [disabled]="!receptions || receptions.length === 0"></button>
+                    <!--<button pButton pRipple label="Csv" icon="pi pi-file-excel" class="p-button-success mr-2" (click)="dt.exportCSV()"></button>-->
+                    <button pButton pRipple label="Pdf" icon="pi pi-file-pdf" class="p-button-help" (click)="exportAsPDF()" pTooltip="Export as Pdf" tooltipPosition="top" [disabled]="!receptions || receptions.length === 0"></button>
+                </ng-template>
+            </p-toolbar>
+            
+            <!--[globalFilterFields]="['vendorID','currencyID', 'docType', 'invoiceNbr', 'orderNbr', 'receiptNbr', 'refNbr', 'fileName']"-->
+            <p-table #dt [value]="receptions" [columns]="cols" responsiveLayout="scroll" [rows]="10" 
+            [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} receptions" [rowHover]="true" scrollable="true" scrollHeight="400px">
+
+                <ng-template pTemplate="caption">
+                    <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
+                        <!--<h5 class="m-0">Receptions</h5>-->
+
+                        <div *ngIf="isFilteredByPO">
+                            <h5 class="m-0">Receptions [Purchase Order: {{ getOrderNbr() }}]</h5>
+                        </div>
+                        <div *ngIf="!isFilteredByPO">
+                            <h5 class="m-0">Receptions</h5>
+                        </div>
+
+                        <div class="flex align-items-center mt-2 md:mt-0">
+                            <button 
+                                pButton 
+                                pRipple 
+                                icon="pi pi-refresh" 
+                                class="p-button-text p-button-rounded mr-2" 
+                                (click)="resetFilters()"
+                                pTooltip="Clear all filters" 
+                                tooltipPosition="top">
+                            </button>
+                            <span class="block p-input-icon-left">
+                                <i class="pi pi-search"></i>
+                                <input 
+                                    pInputText 
+                                    type="text"
+                                    [(ngModel)]="filters.globalFilterValue" 
+                                    (input)="applyFilters()" 
+                                    placeholder="Search..." 
+                                    class="w-full sm:w-auto"
+                                    [ngClass]="{'filter-active-global': filters.globalFilterValue}">
+                            </span>
+                        </div>
+
+                        <!--<span class="block mt-2 md:mt-0 p-input-icon-left">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." class="w-full sm:w-auto"/>
+                        </span>-->
+                    </div>
+                </ng-template>
+
+                <ng-template pTemplate="header">
+                    <!-- Filter Row -->
+                    <tr>
+                        <th></th>
+                        <th *ngFor="let col of cols" [style.width.%]="15" style="white-space: nowrap;">
+                            <ng-container *ngIf="col.field === 'vendorID'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.vendorID" 
+                                        (input)="applyFilters()" 
+                                        placeholder="Vendor..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.vendorID}">
+                                </span>
+                            </ng-container>
+                            <ng-container *ngIf="col.field === 'refNbr'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.refNbr" 
+                                        (input)="applyFilters()" 
+                                        placeholder="Ref Nbr..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.refNbr}">
+                                </span>
+                            </ng-container>
+                            <ng-container *ngIf="col.field === 'orderNbr'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.orderNbr" 
+                                        (input)="applyFilters()" 
+                                        placeholder="Order Nbr..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.orderNbr}">
+                                </span>
+                            </ng-container>
+                            <ng-container *ngIf="col.field === 'receiptNbr'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.receiptNbr" 
+                                        (input)="applyFilters()" 
+                                        placeholder="Receipt Nbr..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.receiptNbr}">
+                                </span>
+                            </ng-container>
+                            <ng-container *ngIf="col.field === 'invoiceNbr'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.invoiceNbr" 
+                                        (input)="applyFilters()" 
+                                        placeholder="Invoice Nbr..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.invoiceNbr}">
+                                </span>
+                            </ng-container>
+                            <ng-container *ngIf="col.field === 'currencyID'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.currencyID" 
+                                        (input)="applyFilters()" 
+                                        placeholder="Currency..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.currencyID}">
+                                </span>
+                            </ng-container>
+                            <ng-container *ngIf="col.field === 'docType'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.docType" 
+                                        (input)="applyFilters()" 
+                                        placeholder="Doc Type..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.docType}">
+                                </span>
+                            </ng-container>
+                            <ng-container *ngIf="col.field === 'fileName'">
+                                <span class="block p-input-icon-left">
+                                    <i class="pi pi-search"></i>
+                                    <input 
+                                        pInputText 
+                                        type="text" 
+                                        [(ngModel)]="filters.fileName" 
+                                        (input)="applyFilters()" 
+                                        placeholder="File Name..." 
+                                        class="input-fixed-width"
+                                        [ngClass]="{'filter-active': filters.fileName}">
+                                </span>
+                            </ng-container>
+                        </th>
+                        <th></th>
+                    </tr>
+            
+                    <!-- Headers Row -->
+                    <tr>
+                        <th></th>
+                        <th *ngFor="let col of cols" [style.width.%]="15" style="white-space: nowrap;">
+                            <div class="flex align-items-center">
+                                <span class="p-column-title">{{ col.header }}</span>
+                                <ng-container *ngIf="col.field === 'docDate'">
+                                    <button 
+                                        pButton 
+                                        pRipple 
+                                        icon="pi pi-calendar" 
+                                        class="p-button-text p-button-rounded ml-1" 
+                                        [ngClass]="{'calendar-filter-active': isDocDateFilterApplied}" 
+                                        (click)="showDocDateDialog()" 
+                                        pTooltip="Filter by Doc date" 
+                                        tooltipPosition="top">
+                                    </button>
+                                </ng-container>
+                                <ng-container *ngIf="col.field === 'receiptDate'">
+                                    <button 
+                                        pButton 
+                                        pRipple 
+                                        icon="pi pi-calendar" 
+                                        class="p-button-text p-button-rounded ml-1" 
+                                        [ngClass]="{'calendar-filter-active': isReceiptDateFilterApplied}" 
+                                        (click)="showReceiptDateDialog()" 
+                                        pTooltip="Filter by Receipt date" 
+                                        tooltipPosition="top">
+                                    </button>
+                                </ng-container>
+                                <ng-container *ngIf="col.field === 'updatedAt'">
+                                    <button 
+                                        pButton 
+                                        pRipple 
+                                        icon="pi pi-calendar" 
+                                        class="p-button-text p-button-rounded ml-1" 
+                                        [ngClass]="{'calendar-filter-active': isUpdatedAtFilterApplied}" 
+                                        (click)="showUpdatedAtDateDialog()" 
+                                        pTooltip="Filter by Updated date" 
+                                        tooltipPosition="top">
+                                    </button>
+                                </ng-container>
+                                <ng-container *ngIf="col.field === 'orderTotal'">
+                                    <button 
+                                        pButton 
+                                        pRipple 
+                                        icon="pi pi-filter" 
+                                        class="p-button-text p-button-rounded ml-1" 
+                                        [ngClass]="{'calendar-filter-active': isOrderTotalFilterApplied}" 
+                                        (click)="showOrderTotalDialog()" 
+                                        pTooltip="Filter by Order total" 
+                                        tooltipPosition="top">
+                                    </button>
+                                </ng-container>
+                                <ng-container *ngIf="col.field === 'unbilledQty'">
+                                    <button 
+                                        pButton 
+                                        pRipple 
+                                        icon="pi pi-filter" 
+                                        class="p-button-text p-button-rounded ml-1" 
+                                        [ngClass]="{'calendar-filter-active': isUnbilledQtyFilterApplied}" 
+                                        (click)="showUnbilledQtyDialog()" 
+                                        pTooltip="Filter by Unbilled qty" 
+                                        tooltipPosition="top">
+                                    </button>
+                                </ng-container>
+                                <ng-container *ngIf="col.field === 'uploadedFromPortal'">
+                                    <button 
+                                        pButton 
+                                        pRipple 
+                                        icon="pi pi-check" 
+                                        class="p-button-text p-button-rounded ml-1" 
+                                        [ngClass]="{'calendar-filter-active': isUploadedFromPortalFilterApplied}" 
+                                        (click)="showUploadedFromPortalDialog()" 
+                                        pTooltip="Filter by Uploaded from Portal" 
+                                        tooltipPosition="top">
+                                    </button>
+                                </ng-container>
+                            </div>
+                        </th>
+                        <th></th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-reception>
+                    <tr>
+                        <td></td>
+
+                        <td *ngFor="let col of cols" [style.width.%]="15" style="min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">{{ col.header }}</span>
+                            <ng-container *ngIf="col.field === 'updatedAt' || col.field === 'docDate' || col.field === 'receiptDate'; else defaultField">
+                                <ng-container *ngIf="col.field === 'updatedAt'; else dateField">
+                                    {{ utils.formatDate_dd_mm_yyyy_hh_mm(reception[col.field]) }}
+                                </ng-container>
+                                <ng-template #dateField>
+                                    {{ utils.formatDate_dd_mm_yyyy(reception[col.field]) }}
+                                </ng-template>
+                            </ng-container>
+                            <ng-template #defaultField>
+                                <ng-container *ngIf="col.field === 'uploadedFromPortal'; else defaultFieldContent">
+                                    <i *ngIf="reception[col.field]; else notUploaded" class="pi pi-check" style="color: green;"></i>
+                                    <ng-template #notUploaded>
+                                        <i class="pi pi-times" style="color: red;"></i>
+                                    </ng-template>
+                                </ng-container>
+                                <ng-template #defaultFieldContent>
+                                    <ng-container *ngIf="col.field === 'orderTotal' || col.field === 'unbilledQty'">
+                                        {{ reception[col.field] | number:'1.0-2' }} <!-- Format with thousands separator -->
+                                    </ng-container>
+                                    <ng-container *ngIf="col.field !== 'orderTotal' && col.field !== 'unbilledQty'">
+                                        {{ reception[col.field] }}
+                                    </ng-container>
+                                </ng-template>
+                            </ng-template>
+                        </td>
+                        <td>
+                            <div class="flex">
+                                <!-- Show file upload if refNbr is empty and not uploaded from portal -->
+                                <p-fileUpload 
+                                    *ngIf="(!reception.refNbr || reception.refNbr.trim() === '') && !reception.uploadedFromPortal" 
+                                    #fileUpload 
+                                    mode="basic" 
+                                    accept=".xml" 
+                                    [maxFileSize]="10485760" 
+                                    label="Upload File" 
+                                    chooseLabel="Upload" 
+                                    chooseIcon="pi pi-upload" 
+                                    class="mr-2 inline-block" 
+                                    (onSelect)="onSelect($event, fileUpload, reception)">
+                                </p-fileUpload>
+                            
+                                <!-- Show download button if uploaded from portal -->
+                                <button 
+                                    *ngIf="reception.uploadedFromPortal" 
+                                    pButton 
+                                    pRipple 
+                                    icon="pi pi-download" 
+                                    class="p-button-rounded p-button-info mr-2" 
+                                    style="background-color: green; border-color: green;"
+                                    pTooltip="Download"
+                                    tooltipPosition="top"
+                                    (click)="downloadXml(reception.receptionId)">
+                                </button>
+
+                                <button 
+                                    *ngIf="reception.refNbr && reception.refNbr.trim() !== ''" 
+                                    pButton 
+                                    pRipple 
+                                    icon="pi pi-lock" 
+                                    class="p-button-rounded p-button-info mr-2" 
+                                    style="background-color: gray; border-color: gray;" 
+                                    pTooltip="Locked:<br>Reception:{{ reception.refNbr }}"
+                                    tooltipPosition="top"
+                                    [escape]="false">
+                                </button>
+                            
+                            </div>
+                        </td>                    
+                        <!--<td></td>-->
+                    </tr>
+                </ng-template>
+            </p-table>
+            
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="docDateDialogVisible" [style]="{width: '450px'}"  header="Filter by Doc date" [modal]="true" class="p-fluid">
+    <ng-template pTemplate="content">
+        <div class="dialog-content">           
+            <div class="field">
+                <label for="calendarFrom">From</label>
+                <p-calendar inputId="calendarFrom" [(ngModel)]="filters.docDateFrom" [showIcon]="true" dateFormat="dd-mm-yy" appendTo="body" [disabled]="isDocDateFilterApplied"></p-calendar>
+            </div>
+
+            <div class="field">
+                <label for="calendarUntil">Until</label>
+                <p-calendar inputId="calendarUntil" [(ngModel)]="filters.docDateTo" [showIcon]="true" dateFormat="dd-mm-yy" appendTo="body" [disabled]="isDocDateFilterApplied"></p-calendar>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Apply" class="p-button-primary mr-2" (click)="applyFilters(); docDateDialogVisible = false" [disabled]="(!filters.docDateFrom && !filters.docDateTo) || isDocDateFilterApplied"></button>
+        <button pButton pRipple label="Clear" class="p-button-secondary"  (click)="cancelDocDateFilters()" [disabled]="!filters.docDateFrom && !filters.docDateTo"></button>        
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="receiptDateDialogVisible" [style]="{width: '450px'}"  header="Filter by Receipt date" [modal]="true" class="p-fluid">
+    <ng-template pTemplate="content">
+        <div class="dialog-content">           
+            <div class="field">
+                <label for="calendarFrom">From</label>
+                <p-calendar inputId="calendarFrom" [(ngModel)]="filters.receiptDateFrom" [showIcon]="true" dateFormat="dd-mm-yy" appendTo="body" [disabled]="isReceiptDateFilterApplied"></p-calendar>
+            </div>
+
+            <div class="field">
+                <label for="calendarUntil">Until</label>
+                <p-calendar inputId="calendarUntil" [(ngModel)]="filters.receiptDateTo" [showIcon]="true" dateFormat="dd-mm-yy" appendTo="body" [disabled]="isReceiptDateFilterApplied"></p-calendar>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Apply" class="p-button-primary mr-2" (click)="applyFilters(); receiptDateDialogVisible = false" [disabled]="(!filters.receiptDateFrom && !filters.receiptDateTo) || isReceiptDateFilterApplied"></button>
+        <button pButton pRipple label="Clear" class="p-button-secondary"  (click)="cancelReceiptDateFilters()" [disabled]="!filters.receiptDateFrom && !filters.receiptDateTo"></button>        
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="updatedAtDialogVisible" [style]="{width: '450px'}"  header="Filter by Updated date" [modal]="true" class="p-fluid">
+    <ng-template pTemplate="content">
+        <div class="dialog-content">           
+            <div class="field">
+                <label for="calendarFrom">From</label>
+                <p-calendar inputId="calendarFrom" [(ngModel)]="filters.updatedAtFrom" [showIcon]="true" dateFormat="dd-mm-yy" appendTo="body" [disabled]="isUpdatedAtFilterApplied"></p-calendar>
+            </div>
+
+            <div class="field">
+                <label for="calendarUntil">Until</label>
+                <p-calendar inputId="calendarUntil" [(ngModel)]="filters.updatedAtTo" [showIcon]="true" dateFormat="dd-mm-yy" appendTo="body" [disabled]="isUpdatedAtFilterApplied"></p-calendar>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Apply" class="p-button-primary mr-2" (click)="applyFilters(); updatedAtDialogVisible = false" [disabled]="(!filters.updatedAtFrom && !filters.updatedAtTo) || isUpdatedAtFilterApplied"></button>
+        <button pButton pRipple label="Clear" class="p-button-secondary"  (click)="cancelUpdatedAtDateFilters()" [disabled]="!filters.updatedAtFrom && !filters.updatedAtTo"></button>        
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="orderTotalDialogVisible" [style]="{width: '450px'}" header="Filter by Order total" [modal]="true" class="p-fluid">
+    <ng-template pTemplate="content">
+        <div class="dialog-content">           
+            <div class="field">
+                <label for="orderTotalMin">Minimum</label>
+                <input 
+                    type="text" 
+                    id="orderTotalMin" 
+                    [(ngModel)]="filters.orderTotalMin" 
+                    class="p-inputtext p-component"
+                    [disabled]="isOrderTotalFilterApplied" 
+                    appThousandsSeparator>
+            </div>
+
+            <div class="field">
+                <label for="orderTotalMax">Maximum</label>
+                <input 
+                    type="text" 
+                    id="orderTotalMax" 
+                    [(ngModel)]="filters.orderTotalMax" 
+                    class="p-inputtext p-component"
+                    [disabled]="isOrderTotalFilterApplied"
+                    appThousandsSeparator>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Apply" icon="pi pi-check" class="p-button-primary mr-2" (click)="applyFilters(); orderTotalDialogVisible = false" [disabled]="(!filters.orderTotalMin && !filters.orderTotalMax) || isOrderTotalFilterApplied"></button>
+        <button pButton pRipple label="Clear" icon="pi pi-refresh" class="p-button-secondary" [disabled]="!filters.orderTotalMin && !filters.orderTotalMax" (click)="cancelOrderTotalFilters()"></button>        
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="unbilledQtyDialogVisible" [style]="{width: '450px'}" header="Filter by Unbilled qty" [modal]="true" class="p-fluid">
+    <ng-template pTemplate="content">
+        <div class="dialog-content">           
+            <div class="field">
+                <label for="unbilledQtyMin">Minimum</label>
+                <input 
+                    type="text" 
+                    id="unbilledQtyMin" 
+                    [(ngModel)]="filters.unbilledQtyMin" 
+                    class="p-inputtext p-component"
+                    [disabled]="isUnbilledQtyFilterApplied" 
+                    appThousandsSeparator>
+            </div>
+
+            <div class="field">
+                <label for="unbilledQtyMax">Maximum</label>
+                <input 
+                    type="text" 
+                    id="unbilledQtyMax" 
+                    [(ngModel)]="filters.unbilledQtyMax" 
+                    class="p-inputtext p-component"
+                    [disabled]="isUnbilledQtyFilterApplied"
+                    appThousandsSeparator>
+            </div>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Apply" icon="pi pi-check" class="p-button-primary mr-2" (click)="applyFilters(); unbilledQtyDialogVisible = false" [disabled]="(!filters.unbilledQtyMin && !filters.unbilledQtyMax) || isUnbilledQtyFilterApplied"></button>
+        <button pButton pRipple label="Clear" icon="pi pi-refresh" class="p-button-secondary" [disabled]="!filters.unbilledQtyMin && !filters.unbilledQtyMax" (click)="cancelUnbilledQtyFilters()"></button>
+    </ng-template>    
+    
+</p-dialog>
+
+<p-dialog [(visible)]="uploadedFromPortalDialogVisible" [style]="{width: '450px'}" header="Filter by Uploaded from Portal" [modal]="true" class="p-fluid">
+    <ng-template pTemplate="content">
+        <div class="dialog-content">
+            <div class="field">
+                <label for="uploadedFromPortal">Select Status</label>
+                <p-dropdown 
+                    id="uploadedFromPortal" 
+                    [(ngModel)]="filters.uploadedFromPortal" 
+                    [options]="[
+                        { label: 'All', value: null },
+                        { label: 'Uploaded', value: true },
+                        { label: 'Not Uploaded', value: false }
+                    ]" 
+                    placeholder="Select Status"
+                    appendTo="body"
+                    [disabled]="isUploadedFromPortalFilterApplied">
+                </p-dropdown>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button 
+            pButton 
+            pRipple 
+            label="Apply" 
+            icon="pi pi-check" 
+            class="p-button-primary mr-2" 
+            (click)="applyFilters(); uploadedFromPortalDialogVisible = false" 
+            [disabled]="filters.uploadedFromPortal === null || isUploadedFromPortalFilterApplied">
+        </button>
+        <button 
+            pButton 
+            pRipple 
+            label="Clear" 
+            icon="pi pi-refresh" 
+            class="p-button-secondary" 
+            (click)="cancelUploadedFromPortalFilters()" 
+            [disabled]="filters.uploadedFromPortal === null">
+        </button>
+    </ng-template>
+</p-dialog>
+

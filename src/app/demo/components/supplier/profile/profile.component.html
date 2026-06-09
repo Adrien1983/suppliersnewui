@@ -1,0 +1,96 @@
+<!--<p-toast key="supplier-profile"></p-toast>
+<div class="surface-ground flex align-items-center justify-content-center min-h-screen overflow-hidden">
+    <div class="flex flex-column align-items-center justify-content-center w-full lg:w-8">
+        <div class="card w-full">
+            <h5>Change profile</h5>
+            <div class="p-fluid p-formgrid grid">
+
+                <div class="field col-12 md:col-6">
+                    <label for="userName">User Name *</label>
+                    <input type="text" pInputText id="userName" [(ngModel)]="register.userName" />
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label for="register.email">Email *</label>
+                    <input type="text" pInputText id="email" [(ngModel)]="register.email" />
+                </div>
+                <div class="field col-12">
+                    <label for="register.address">Address</label>
+                    <input type="text" pInputText id="address" [(ngModel)]="register.address" />
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label for="register.companyName">Company Name</label>
+                    <input type="text" pInputText id="companyName" [(ngModel)]="register.companyName" />
+                </div>
+                <div class="field col-12 md:col-6">
+                    <label for="register.phoneNumber">Phone Number</label>
+                    <input type="text" pInputText id="phoneNumber" [(ngModel)]="register.phoneNumber" />
+                </div>
+                <div class="field col-12 md:col-6">
+                    <button pButton label="Submit" class="w-full md:w-auto" (click)="showConfirmDialog()"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="confirmDialogVisible" header="Confirm" [modal]="true" [style]="{width:'450px'}">
+    <div class="flex align-items-center justify-content-center">
+        <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+        <span>Are you sure you want to update your profile?</span>
+    </div>
+    <ng-template pTemplate="footer">   
+        <button pButton pRipple icon="pi pi-times" class="p-button-text" label="No" (click)="confirmDialogVisible = false"></button>
+        <button pButton pRipple icon="pi pi-check" class="p-button-text" label="Yes" (click)="updateProfile()"></button>
+    </ng-template>
+</p-dialog>-->
+
+<p-toast key="supplier-profile"></p-toast>
+<div class="surface-ground flex align-items-center justify-content-center min-h-screen overflow-hidden">
+    <div class="flex flex-column align-items-center justify-content-center">
+        <div style="border-radius:56px; padding:0.3rem; background: linear-gradient(180deg, rgba(33, 150, 243, 0.4) 10%, rgba(33, 150, 243, 0) 30%);">
+            <div class="w-full surface-card py-8 px-5 sm:px-8 flex flex-column align-items-center" style="border-radius:53px">
+                <!--<h5>Change Profile</h5>-->
+                <div class="text-900 text-4xl font-bold mb-3" 
+                        style="color: var(--primary-color); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);">
+                        Change Profile
+                </div>
+                <div class="p-fluid p-formgrid grid">
+                    <div class="field col-12 md:col-6">
+                        <label for="userName" class="block text-900 text-xl font-medium mb-2">User Name *</label>
+                        <input type="text" pInputText id="userName" [(ngModel)]="register.userName" />
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label for="register.email" class="block text-900 text-xl font-medium mb-2">Email *</label>
+                        <input type="text" pInputText id="email" [(ngModel)]="register.email" />
+                    </div>
+                    <div class="field col-12">
+                        <label for="register.address" class="block text-900 text-xl font-medium mb-2">Address</label>
+                        <input type="text" pInputText id="address" [(ngModel)]="register.address" />
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label for="register.companyName" class="block text-900 text-xl font-medium mb-2">Company Name</label>
+                        <input type="text" pInputText id="companyName" [(ngModel)]="register.companyName" />
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <label for="register.phoneNumber" class="block text-900 text-xl font-medium mb-2">Phone Number</label>
+                        <input type="text" pInputText id="phoneNumber" [(ngModel)]="register.phoneNumber" />
+                    </div>
+                    <div class="field col-12 md:col-6">
+                        <button pButton label="Save" class="w-full md:w-auto" (click)="showConfirmDialog()"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-dialog [(visible)]="confirmDialogVisible" header="Confirm" [modal]="true" [style]="{width:'450px'}">
+    <div class="flex align-items-center justify-content-center">
+        <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+        <span>Are you sure you want to update your profile?</span>
+    </div>
+    <ng-template pTemplate="footer">   
+        <button pButton pRipple icon="pi pi-times" class="p-button-text" label="No" (click)="confirmDialogVisible = false"></button>
+        <button pButton pRipple icon="pi pi-check" class="p-button-text" label="Yes" (click)="updateProfile()"></button>
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,191 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card px-6 py-6">
+            <p-toast key="owner"></p-toast>
+            <p-toolbar styleClass="mb-4">
+                <ng-template pTemplate="left">
+                    <div class="my-2">
+                        <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
+                    </div>
+                </ng-template>
+
+                <ng-template pTemplate="right">
+                    <button pButton pRipple label="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedRegisters()" [disabled]="!selectedRegisters || !selectedRegisters.length"></button>
+                </ng-template>
+            </p-toolbar>
+            
+            <p-table #dt [value]="registers" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['userName','email', 'address', 'companyName', 'rfc', 'phoneNumber']" [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} owners" [(selection)]="selectedRegisters" selectionMode="multiple" [rowHover]="true" dataKey="id" scrollable="true" scrollHeight="400px">
+                <ng-template pTemplate="caption">
+                    <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
+                        <h5 class="m-0">Manage Owners</h5>
+                        <span class="block mt-2 md:mt-0 p-input-icon-left">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..."  class="w-full sm:w-auto"/>
+                        </span>
+                    </div>
+                </ng-template>
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 3rem">
+                            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                        </th>                       
+                        <th pSortableColumn="userName" style="width: 15%; white-space: nowrap;">User Name <p-sortIcon field="userName"></p-sortIcon></th>                                          
+                        <th pSortableColumn="email" style="width: 15%; white-space: nowrap;">Email <p-sortIcon field="email"></p-sortIcon></th>
+                        <th pSortableColumn="address" style="width: 15%; white-space: nowrap;">Address <p-sortIcon field="address"></p-sortIcon></th>
+                        <th pSortableColumn="companyName" style="width: 15%; white-space: nowrap;">Company Name <p-sortIcon field="companyName"></p-sortIcon></th>                                            
+                        <th pSortableColumn="rfc" style="width: 15%; white-space: nowrap;">Rfc <p-sortIcon field="rfc"></p-sortIcon></th>
+                        <th pSortableColumn="phoneNumber" style="width: 15%; white-space: nowrap;">Phone Number <p-sortIcon field="phoneNumber"></p-sortIcon></th>
+                        <!-- <th pSortableColumn="userType" style="width: 15%; white-space: nowrap;">User Type <p-sortIcon field="userType"></p-sortIcon></th>-->
+                        <th></th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-register>
+                    <tr>
+                        <td>
+                            <p-tableCheckbox [value]="register"></p-tableCheckbox>
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">User Name</span>
+                            {{register.userName}}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Email</span>
+                            {{register.email}}
+                        </td>                       
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Address</span>
+                            {{ register.address }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Company Name</span>
+                            {{ register.companyName }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Rfc</span>
+                            {{ register.rfc }}
+                        </td>
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">Phone Number</span>
+                            {{ register.phoneNumber }} 
+                        </td>
+                        <!-- 
+                        <td style="width: 15%; min-width: 10rem; white-space: nowrap;">
+                            <span class="p-column-title">User Type</span>
+                            {{ register.userType }} 
+                        </td> -->                                    
+                        <td>
+                            <div class="flex">                           
+                                <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" (click)="editRegister(register)"></button>
+                                <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-warning mr-2" (click)="deleteRegister(register)"></button>
+                                <button pButton pRipple icon="pi pi-key" class="p-button-rounded p-button-warning mr-2" (click)="changePassword(register)" pTooltip="Password" tooltipPosition="top"></button>
+                                <button *ngIf="register.licenseId" pButton pRipple icon="pi pi-id-card" class="p-button-rounded p-button-info mr-2" style="background-color: blue; border-color: blue;" (click)="viewOwnerLicense(register.licenseId)" pTooltip="License" tooltipPosition="top"></button>
+                                <button *ngIf="register.acumaticaSettingId" pButton pRipple icon="pi pi-cog" class="p-button-rounded p-button-info mr-2" style="background-color: blue; border-color: blue;" (click)="viewOwnerAcumaticaSettings(register.acumaticaSettingId)" pTooltip="Setting" tooltipPosition="top"></button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+
+        <p-dialog [(visible)]="registerDialog" [style]="{width: '450px'}" header="Owner Details" [modal]="true" class="p-fluid">
+            <ng-template pTemplate="content">
+                <div class="dialog-content">
+                    <div class="field">
+                        <label for="userName">User Name *</label>
+                        <input type="text" pInputText id="userName" [(ngModel)]="register.userName" />
+                    </div>
+                    <div class="field">
+                        <label for="register.email">Email *</label>
+                        <input type="text" pInputText id="email" [(ngModel)]="register.email" />
+                    </div>
+                    <!--
+                    <div class="field">
+                        <label for="register.password">
+                            <span *ngIf="isNewRegister">Password *</span>
+                            <span *ngIf="!isNewRegister">Password</span>
+                        </label>
+                        <p-password id="password" [(ngModel)]="register.password" placeholder="Password" [toggleMask]="true" styleClass="mb-5" inputStyleClass="w-full p-3 md:w-30rem"></p-password>
+                    </div>-->
+                    <div class="field" *ngIf="isNewRegister">
+                        <label for="register.password">
+                            <span>Password *</span>
+                        </label>
+                        <p-password id="password" [(ngModel)]="register.password" placeholder="Password" [toggleMask]="true" styleClass="mb-5" inputStyleClass="w-full p-3 md:w-30rem"></p-password>
+                    </div>
+                    <div class="field">
+                        <label for="register.address">Address</label>
+                        <input type="text" pInputText id="address" [(ngModel)]="register.address" />
+                    </div>
+                    <div class="field">
+                        <label for="register.companyName">Company Name</label>
+                        <input type="text" pInputText id="companyName" [(ngModel)]="register.companyName" />
+                    </div>
+                    <div class="field">
+                        <label for="register.rfc">Rfc</label>
+                        <input type="text" pInputText id="rfc" [(ngModel)]="register.rfc" />
+                    </div>
+                    <div class="field">
+                        <label for="register.phoneNumber">Phone Number</label>
+                        <input type="text" pInputText id="phoneNumber" [(ngModel)]="register.phoneNumber" />
+                    </div>
+                    <!--
+                    <div class="field">
+                        <label for="register.userType">User Type *</label>
+                        <p-dropdown [options]="userTypes" optionLabel="name" [(ngModel)]="register.userType"></p-dropdown>
+                    </div>-->
+                                                     
+                </div>
+            </ng-template>
+        
+            <ng-template pTemplate="footer">
+                <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
+                <button pButton pRipple label="Save" icon="pi pi-check" class="p-button-text" (click)="saveRegister()"></button>
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog [(visible)]="changePasswordDialog" [style]="{width: '450px'}" header="Change Password" [modal]="true" class="p-fluid">
+            <ng-template pTemplate="content">
+                <div class="dialog-content">
+                    <div class="field">
+                        <label for="newPassword">New Password *</label>
+                        <p-password id="newPassword" [(ngModel)]="password.newPassword" placeholder="New Password" [toggleMask]="true" styleClass="mb-5" inputStyleClass="w-full p-3"
+                        (oncopy)="preventCopyPaste($event)" (oncut)="preventCopyPaste($event)" (onpaste)="preventCopyPaste($event)" (keydown)="preventCopyPaste($event)"></p-password>
+                    </div>
+                    <div class="field">
+                        <label for="confirmPassword">Confirm Password *</label>
+                        <p-password id="confirmPassword" [(ngModel)]="password.confirmPassword" placeholder="Confirm Password" [toggleMask]="true" styleClass="mb-5" inputStyleClass="w-full p-3"
+                        (oncopy)="preventCopyPaste($event)" (oncut)="preventCopyPaste($event)" (onpaste)="preventCopyPaste($event)" (keydown)="preventCopyPaste($event)"></p-password>
+                    </div>                           
+                </div>
+            </ng-template>
+        
+            <ng-template pTemplate="footer">
+                <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideChangePasswordDialog()"></button>
+                <button pButton pRipple label="Save" icon="pi pi-check" class="p-button-text" (click)="saveNewPassword()"></button>
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog [(visible)]="deleteRegisterDialog" header="Confirm" [modal]="true" [style]="{width:'450px'}">
+            <div class="flex align-items-center justify-content-center">
+                <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+                <span *ngIf="register">Are you sure you want to delete the Owner <b>{{register.userName}}</b>?</span>
+            </div>
+            <ng-template pTemplate="footer">
+                <button pButton pRipple icon="pi pi-times" class="p-button-text" label="No" (click)="deleteRegisterDialog = false"></button>
+                <button pButton pRipple icon="pi pi-check" class="p-button-text" label="Yes" (click)="confirmDelete()"></button>
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog [(visible)]="deleteRegistersDialog" header="Confirm" [modal]="true" [style]="{width:'450px'}">
+            <div class="flex align-items-center justify-content-center">
+                <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+                <span>Are you sure you want to delete selected owners?</span>
+            </div>
+            <ng-template pTemplate="footer">   
+                <button pButton pRipple icon="pi pi-times" class="p-button-text" label="No" (click)="deleteRegistersDialog = false"></button>
+                <button pButton pRipple icon="pi pi-check" class="p-button-text" label="Yes" (click)="confirmDeleteSelected()"></button>
+            </ng-template>
+        </p-dialog>
+    </div>
+</div>
+

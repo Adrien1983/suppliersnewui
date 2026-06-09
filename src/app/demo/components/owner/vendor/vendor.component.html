@@ -1,0 +1,117 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card px-6 py-6">
+        <p-toast key="vendor-owner"></p-toast>
+
+        <div *ngIf="loading" class="loading-overlay">
+            <p-progressSpinner></p-progressSpinner>
+        </div>
+
+        <p-toolbar styleClass="mb-4">
+            <ng-template pTemplate="left">
+                <!--<div class="my-2">
+                    <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
+                    <button pButton pRipple label="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button>
+                </div>-->
+            </ng-template>
+
+            <ng-template pTemplate="right">
+                <button pButton pRipple label="Csv" icon="pi pi-file-excel" class="p-button-success mr-2" (click)="exportAsCSV()" pTooltip="Export as Csv" tooltipPosition="top" [disabled]="!vendors || vendors.length === 0"></button>
+                <button pButton pRipple label="Pdf" icon="pi pi-file-pdf" class="p-button-help" (click)="exportAsPDF()" pTooltip="Export as Pdf" tooltipPosition="top" [disabled]="!vendors || vendors.length === 0"></button>
+            </ng-template>
+        </p-toolbar>
+        
+        <!--[globalFilterFields]="['vendorID','vendorName','email', 'phone1', 'phone1Type', 'phone2', 'phone2Type', 'currencyID', 'taxRegistrationID']"-->
+        <p-table #dt [value]="vendors" [columns]="cols" responsiveLayout="scroll" [rows]="10" 
+        [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} vendors" [rowHover]="true" scrollable="true" scrollHeight="400px">
+
+            <!--<ng-template pTemplate="caption">
+                <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
+                    <h5 class="m-0">Vendors</h5>
+                    <span class="block mt-2 md:mt-0 p-input-icon-left">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." class="w-full sm:w-auto"/>
+                    </span>
+                </div>
+            </ng-template>-->
+
+            <ng-template pTemplate="caption">
+                <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
+                    <h5 class="m-0">Vendors</h5>
+                    <div class="flex align-items-center mt-2 md:mt-0">
+                        <button 
+                            pButton 
+                            pRipple 
+                            icon="pi pi-refresh" 
+                            class="p-button-text p-button-rounded mr-2" 
+                            (click)="resetFilters()" 
+                            pTooltip="Clear all filters" 
+                            tooltipPosition="top">
+                        </button>
+                        <span class="block p-input-icon-left">
+                            <i class="pi pi-search"></i>
+                            <input 
+                                pInputText 
+                                type="text"
+                                [(ngModel)]="filters.globalFilterValue"
+                                (input)="applyFilters()" 
+                                placeholder="Search..." 
+                                class="w-full sm:w-auto"
+                                [ngClass]="{'filter-active-global': filters.globalFilterValue}">
+                        </span>
+                    </div>
+                </div>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+                <!-- Filter Row -->
+                <tr>
+                    <th></th>
+                    <th *ngFor="let col of cols" [style.width.%]="15" style="white-space: nowrap;">
+                        <span class="block p-input-icon-left">
+                            <i class="pi pi-search"></i>
+                            <input 
+                                pInputText 
+                                type="text" 
+                                [(ngModel)]="filters[col.field]"
+                                (input)="applyFilters()" 
+                                [placeholder]="col.header + '...'" 
+                                class="input-fixed-width"
+                                [ngClass]="{'filter-active': filters[col.field]}">
+                        </span>
+                    </th>
+                    <th></th>
+                </tr>
+                
+                <tr>
+                    <th></th>
+                    <th *ngFor="let col of cols" [style.width.%]="15" style="white-space: nowrap;">
+                        {{ col.header }}
+                    </th>                    
+                    <th></th>
+                </tr>
+            </ng-template>
+
+            
+
+            <ng-template pTemplate="body" let-vendor>
+                <tr>
+                    <td></td> 
+                    <td *ngFor="let col of cols" [style.width.%]="15" style="min-width: 10rem; white-space: nowrap;">
+                        <span class="p-column-title">{{ col.header }}</span>
+                        {{ vendor[col.field] }}
+                    </td>
+                    <td>
+                        <div class="flex">
+                            <button *ngIf="vendor.hasPurchaseOrders" pButton pRipple icon="pi pi-shopping-cart" class="p-button-rounded p-button-info mr-2" style="background-color: blue; border-color: blue;" (click)="viewPurchaseOrders(vendor.vendorID)" pTooltip="Purchase Orders:<br>Vendor: {{ vendor.vendorID }}" tooltipPosition="top" [escape]="false"></button>
+                            <button *ngIf="vendor.hasBills" pButton pRipple icon="pi pi-file" class="p-button-rounded p-button-info mr-2" style="background-color: blue; border-color: blue;" (click)="viewBills(vendor.vendorID)" pTooltip="Bills:<br>Vendor: {{ vendor.vendorID }}" tooltipPosition="top" [escape]="false"></button>
+                            <button *ngIf="vendor.hasPayments" pButton pRipple icon="pi pi-money-bill" class="p-button-rounded p-button-info mr-2" style="background-color: blue; border-color: blue;" (click)="viewPayments(vendor.vendorID)" pTooltip="Payments:<br>Vendor: {{ vendor.vendorID }}" tooltipPosition="top" [escape]="false"></button>
+                            <button *ngIf="vendor.hasReceptions" pButton pRipple icon="pi pi-upload" class="p-button-rounded p-button-info mr-2" style="background-color: blue; border-color: blue;" (click)="viewReceptions(vendor.vendorID)" pTooltip="Receptions:<br>Vendor: {{ vendor.vendorID }}" tooltipPosition="top" [escape]="false"></button>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>
+

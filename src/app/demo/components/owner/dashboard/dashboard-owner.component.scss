@@ -1,0 +1,60 @@
+.status-active {
+    background-color: green;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.status-expired {
+    background-color: red;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.status-revoked {
+    background-color: red;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.days-red {
+    background-color: red;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.days-yellow {
+    background-color: orange;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.days-green {
+    background-color: green;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.valid-from-green {
+    background-color: green;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.valid-until-red {
+    background-color: red;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.custom-calendar {
+    max-height: 450px; /* Limit the height of the calendar */
+    overflow-y: auto; /* Add scroll if content overflows */
+}
